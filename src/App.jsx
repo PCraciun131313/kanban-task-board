@@ -1,3 +1,4 @@
+import { useReducer } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import { Container } from '@mui/material'
 import Navbar from './components/Navbar'
@@ -5,15 +6,32 @@ import Board from './pages/Board'
 import Overview from './pages/Overview'
 import TaskDetails from './pages/TaskDetails'
 import NotFound from './pages/NotFound'
+import taskReducer from './reducers/taskReducer'
 
 function App() {
+  const [tasks, dispatch] = useReducer(taskReducer, [])
+
+  function addTask(task) {
+    dispatch({
+      type: 'ADD_TASK',
+      payload: {
+        ...task,
+        id: crypto.randomUUID(),
+        status: 'todo',
+      },
+    })
+  }
+
   return (
     <BrowserRouter>
       <Navbar />
 
       <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
         <Routes>
-          <Route path="/" element={<Board />} />
+          <Route
+            path="/"
+            element={<Board tasks={tasks} onAddTask={addTask} />}
+          />
           <Route path="/overview" element={<Overview />} />
           <Route path="/tasks/:id" element={<TaskDetails />} />
           <Route path="*" element={<NotFound />} />

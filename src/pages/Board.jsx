@@ -1,5 +1,15 @@
-import { Grid, Typography } from '@mui/material'
+import { useState } from 'react'
+import {
+  Grid,
+  Typography,
+  Stack,
+  Button,
+  Snackbar,
+  Alert,
+} from '@mui/material'
+import { Add } from '@mui/icons-material'
 import BoardColumn from '../components/BoardColumn'
+import TaskForm from '../components/TaskForm'
 
 const columns = [
   { title: 'Todo', status: 'todo', color: '#849AB1' },
@@ -7,36 +17,15 @@ const columns = [
   { title: 'Done', status: 'done', color: '#50BAAA' },
 ]
 
-function Board() {
-  const tasks = [
-    {
-      id: '1',
-      title: 'Plan weekly activities',
-      description: 'Create a list of activities for next week.',
-      status: 'todo',
-      priority: 'high',
-      tags: ['personal', 'planning'],
-      dueDate: '2026-12-15',
-    },
-    {
-      id: '2',
-      title: 'Prepare presentation',
-      description: 'Organize the main ideas and materials.',
-      status: 'in-progress',
-      priority: 'medium',
-      tags: ['work'],
-      dueDate: '2026-12-18',
-    },
-    {
-      id: '3',
-      title: 'Organize documents',
-      description: 'Sort files into the correct folders.',
-      status: 'done',
-      priority: 'low',
-      tags: ['personal'],
-      dueDate: '2026-12-10',
-    },
-  ]
+function Board({ tasks, onAddTask }) {
+  const [formOpen, setFormOpen] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  function handleAddTask(task) {
+    onAddTask(task)
+    setFormOpen(false)
+    setSaved(true)
+  }
 
   return (
     <>
@@ -47,6 +36,16 @@ function Board() {
       <Typography color="text.secondary" sx={{ mb: 3 }}>
         Organize your tasks and track your progress.
       </Typography>
+
+      <Stack direction="row" justifyContent="flex-end" sx={{ mb: 3 }}>
+        <Button
+          variant="contained"
+          startIcon={<Add />}
+          onClick={() => setFormOpen(true)}
+        >
+          Add Task
+        </Button>
+      </Stack>
 
       <Grid container spacing={3}>
         {columns.map((column) => (
@@ -59,6 +58,27 @@ function Board() {
           </Grid>
         ))}
       </Grid>
+
+      {formOpen && (
+        <TaskForm
+          onClose={() => setFormOpen(false)}
+          onSave={handleAddTask}
+        />
+      )}
+
+      <Snackbar
+        open={saved}
+        autoHideDuration={4000}
+        onClose={() => setSaved(false)}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setSaved(false)}
+        >
+          Task added successfully
+        </Alert>
+      </Snackbar>
     </>
   )
 }
