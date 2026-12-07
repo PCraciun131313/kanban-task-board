@@ -1,21 +1,73 @@
-import { useState, useReducer } from 'react'
+import { useState, useReducer, useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
-import { Container } from '@mui/material'
+import { Container, Alert } from '@mui/material'
 import Navbar from './components/Navbar'
 import Board from './pages/Board'
 import Overview from './pages/Overview'
 import TaskDetails from './pages/TaskDetails'
 import NotFound from './pages/NotFound'
 import taskReducer from './reducers/taskReducer'
+import { readStorage, useLocalStorage } from './hooks/useLocalStorage'
+
+const TASKS_KEY = 'kanban-tasks'
+const FILTERS_KEY = 'kanban-filters'
+
+const initialFilters = {
+  search: '',
+  priority: '',
+  tag: '',
+}
+
+function validateTasks(value) {
+  return Array.isArray(value) && value.every((task) =>
+    task &&
+    typeof task.id === 'string' &&
+    typeof task.title === 'string' &&
+    task.title.trim() !== '' &&
+    typeof task.description === 'string' &&
+    ['todo', 'in-progress', 'done'].includes(task.status) &&
+    ['low', 'medium', 'high'].includes(task.priority) &&
+    Array.isArray(task.tags) &&
+    task.tags.every((tag) => typeof tag === 'string') &&
+    typeof task.dueDate === 'string'
+  )
+}
+
+function validateFilters(value) {
+  return value !== null &&
+    typeof value === 'object' &&
+    typeof value.search === 'string' &&
+    ['', 'low', 'medium', 'high'].includes(value.priority) &&
+    typeof value.tag === 'string'
+}
 
 function App() {
-  const [tasks, dispatch] = useReducer(taskReducer, [])
+  const [initialTasks] = useState(() =>
+    readStorage(TASKS_KEY, [], validateTasks)
+  )
 
-  const [filters, setFilters] = useState({
-    search: '',
-    priority: '',
-    tag: '',
-  })
+  const [tasks, dispatch] = useReducer(
+    taskReducer,
+    initialTasks.value
+  )
+
+  const [taskStorageError, setTaskStorageError] = useState(
+    initialTasks.error
+  )
+
+  const [filters, setFilters, filterStorageError] = useLocalStorage(
+    FILTERS_KEY,
+    initialFilters,
+    validateFilters
+  )
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks))
+    } catch {
+      setTaskStorageError('Tasks could not be saved in the browser.')
+    }
+  }, [tasks])
 
   function addTask(task) {
     dispatch({
@@ -60,6 +112,18 @@ function App() {
       <Navbar />
 
       <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
+        {taskStorageError && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {taskStorageError}
+          </Alert>
+        )}
+
+        {filterStorageError && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {filterStorageError}
+          </Alert>
+        )}
+
         <Routes>
           <Route
             path="/"
