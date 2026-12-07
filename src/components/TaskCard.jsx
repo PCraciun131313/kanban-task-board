@@ -1,7 +1,7 @@
 import { Card, CardContent, Typography, Chip, Stack, Button } from '@mui/material'
 import { Link } from 'react-router'
 
-function TaskCard({ task, onEdit, onDelete }) {
+function TaskCard({ task, onEdit, onDelete, onMove }) {
   const priorityColors = {
     low: 'success',
     medium: 'warning',
@@ -68,6 +68,57 @@ function TaskCard({ task, onEdit, onDelete }) {
           >
             Delete
           </Button>
+        </Stack>
+
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{ flexWrap: 'wrap', mt: 1 }}
+        >
+          {task.status === 'todo' && (
+            <Button
+              variant="outlined"
+              size="small"
+              sx={{ color: '#D5A862' }}
+              onClick={() => onMove(task.id, 'in-progress')}
+            >
+              Move to In Progress
+            </Button>
+          )}
+
+          {task.status === 'in-progress' && (
+            <>
+              <Button
+                variant="outlined"
+                size="small"
+                sx={{ color: '#849AB1' }}
+                onClick={() => onMove(task.id, 'todo')}
+              >
+                Move to Todo
+              </Button>
+
+              <Button
+                variant="outlined"
+                size="small"
+                sx={{ color: '#50BAAA' }}
+                onClick={() => onMove(task.id, 'done')}
+              >
+                Move to Done
+              </Button>
+            </>
+          )}
+
+          {task.status === 'done' && (
+            <Button
+              variant="outlined"
+              size="small"
+              sx={{ color: '#D5A862' }}
+              onClick={() => onMove(task.id, 'in-progress')}
+            >
+              Move to In Progress
+            </Button>
+          )}
         </Stack>
       </CardContent>
     </Card>

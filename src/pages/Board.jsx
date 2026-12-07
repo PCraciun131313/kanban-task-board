@@ -21,7 +21,7 @@ const columns = [
   { title: 'Done', status: 'done', color: '#50BAAA' },
 ]
 
-function Board({ tasks, onAddTask, onEditTask, onDeleteTask }) {
+function Board({ tasks, onAddTask, onEditTask, onDeleteTask, onMoveTask }) {
   const [formOpen, setFormOpen] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [deletingTask, setDeletingTask] = useState(null)
@@ -63,6 +63,15 @@ function Board({ tasks, onAddTask, onEditTask, onDeleteTask }) {
     setNotificationOpen(true)
   }
 
+  function handleMoveTask(id, status) {
+    onMoveTask(id, status)
+
+    const column = columns.find((column) => column.status === status)
+
+    setMessage(`Task moved to ${column.title}`)
+    setNotificationOpen(true)
+  }
+
   return (
     <>
       <Typography variant="h4" component="h1" gutterBottom>
@@ -92,6 +101,7 @@ function Board({ tasks, onAddTask, onEditTask, onDeleteTask }) {
               tasks={tasks.filter((task) => task.status === column.status)}
               onEdit={openEditForm}
               onDelete={setDeletingTask}
+              onMove={handleMoveTask}
             />
           </Grid>
         ))}

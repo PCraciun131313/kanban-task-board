@@ -69,6 +69,8 @@ function TaskForm({ task, onClose, onSave }) {
           onSubmit={handleSubmit}
         >
           <TextField
+            id="task-title"
+            name="title"
             label="Title"
             value={title}
             onChange={(event) => {
@@ -83,6 +85,8 @@ function TaskForm({ task, onClose, onSave }) {
           />
 
           <TextField
+            id="task-description"
+            name="description"
             label="Description"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
@@ -92,6 +96,8 @@ function TaskForm({ task, onClose, onSave }) {
           />
 
           <TextField
+            id="task-priority"
+            name="priority"
             select
             label="Priority"
             value={priority}
@@ -104,6 +110,8 @@ function TaskForm({ task, onClose, onSave }) {
           </TextField>
 
           <TextField
+            id="task-tags"
+            name="tags"
             label="Tags"
             value={tags}
             onChange={(event) => setTags(event.target.value)}
@@ -112,6 +120,8 @@ function TaskForm({ task, onClose, onSave }) {
           />
 
           <TextField
+            id="task-due-date"
+            name="dueDate"
             label="Due date"
             type="date"
             value={dueDate}

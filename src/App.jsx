@@ -39,6 +39,16 @@ function App() {
     })
   }
 
+  function moveTask(id, status) {
+    dispatch({
+      type: 'MOVE_TASK',
+      payload: {
+        id,
+        status,
+      },
+    })
+  }
+
   return (
     <BrowserRouter>
       <Navbar />
@@ -53,6 +63,7 @@ function App() {
                 onAddTask={addTask}
                 onEditTask={editTask}
                 onDeleteTask={deleteTask}
+                onMoveTask={moveTask}
               />
             }
           />
