@@ -140,7 +140,12 @@ function App() {
             }
           />
           <Route path="/overview" element={<Overview />} />
-          <Route path="/tasks/:id" element={<TaskDetails />} />
+
+          <Route
+            path="/tasks/:id"
+            element={<TaskDetails tasks={tasks} />}
+          />
+
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Container>
