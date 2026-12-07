@@ -139,7 +139,11 @@ function App() {
               />
             }
           />
-          <Route path="/overview" element={<Overview />} />
+
+          <Route
+            path="/overview"
+            element={<Overview tasks={tasks} />}
+          />
 
           <Route
             path="/tasks/:id"

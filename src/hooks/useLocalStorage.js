@@ -34,7 +34,6 @@ export function useLocalStorage(key, initialValue, validate) {
   const [storedValue, setStoredValue] = useState(initial.value)
   const [error, setError] = useState(initial.error)
 
-  // Salvarea datelor
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(storedValue))

@@ -27,7 +27,6 @@ const priorities = {
 function TaskDetails({ tasks }) {
   const { id } = useParams()
 
-  // Cautarea sarcinii
   const task = tasks.find((task) => task.id === id)
 
   if (!task) {

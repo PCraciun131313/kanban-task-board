@@ -13,6 +13,7 @@ import {
 import BoardColumn from '../components/BoardColumn'
 import TaskForm from '../components/TaskForm'
 import TaskFilters from '../components/TaskFilters'
+import TaskStatistics from '../components/TaskStatistics'
 
 const columns = [
   { title: 'Todo', status: 'todo', color: '#849AB1' },
@@ -35,7 +36,6 @@ function Board({
   const [message, setMessage] = useState('')
   const [notificationOpen, setNotificationOpen] = useState(false)
 
-  // Tagurile disponibile
   const tags = []
 
   tasks.forEach((task) => {
@@ -50,7 +50,6 @@ function Board({
     tags.push(filters.tag)
   }
 
-  // Cautare si filtrare
   const search = filters.search.trim().toLowerCase()
 
   const filteredTasks = tasks.filter((task) => {
@@ -120,6 +119,8 @@ function Board({
       <Typography color="text.secondary" sx={{ mb: 3 }}>
         Organize your tasks and track your progress.
       </Typography>
+
+      <TaskStatistics tasks={tasks} />
 
       <TaskFilters
         filters={filters}
