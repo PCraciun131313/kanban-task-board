@@ -1,4 +1,4 @@
-import { useState, useReducer, useEffect } from 'react'
+import { useState, useReducer } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import { Container, Alert } from '@mui/material'
 import Navbar from './components/Navbar'
@@ -7,7 +7,11 @@ import Overview from './pages/Overview'
 import TaskDetails from './pages/TaskDetails'
 import NotFound from './pages/NotFound'
 import taskReducer from './reducers/taskReducer'
-import { readStorage, useLocalStorage } from './hooks/useLocalStorage'
+import {
+  readStorage,
+  saveStorage,
+  useLocalStorage,
+} from './hooks/useLocalStorage'
 
 const TASKS_KEY = 'kanban-tasks'
 const FILTERS_KEY = 'kanban-filters'
@@ -61,16 +65,22 @@ function App() {
     validateFilters
   )
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks))
-    } catch {
-      setTaskStorageError('Tasks could not be saved in the browser.')
-    }
-  }, [tasks])
+  function updateTasks(action) {
+    const updatedTasks = taskReducer(tasks, action)
+
+    dispatch(action)
+
+    setTaskStorageError(
+      saveStorage(
+        TASKS_KEY,
+        updatedTasks,
+        'Tasks could not be saved in the browser.'
+      )
+    )
+  }
 
   function addTask(task) {
-    dispatch({
+    updateTasks({
       type: 'ADD_TASK',
       payload: {
         ...task,
@@ -81,7 +91,7 @@ function App() {
   }
 
   function editTask(id, task) {
-    dispatch({
+    updateTasks({
       type: 'EDIT_TASK',
       payload: {
         ...task,
@@ -91,14 +101,14 @@ function App() {
   }
 
   function deleteTask(id) {
-    dispatch({
+    updateTasks({
       type: 'DELETE_TASK',
       payload: id,
     })
   }
 
   function moveTask(id, status) {
-    dispatch({
+    updateTasks({
       type: 'MOVE_TASK',
       payload: {
         id,

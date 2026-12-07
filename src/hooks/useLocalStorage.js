@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 export function readStorage(key, initialValue, validate) {
   try {
@@ -26,6 +26,15 @@ export function readStorage(key, initialValue, validate) {
   }
 }
 
+export function saveStorage(key, value, errorMessage) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+    return ''
+  } catch {
+    return errorMessage
+  }
+}
+
 export function useLocalStorage(key, initialValue, validate) {
   const [initial] = useState(() =>
     readStorage(key, initialValue, validate)
@@ -34,13 +43,17 @@ export function useLocalStorage(key, initialValue, validate) {
   const [storedValue, setStoredValue] = useState(initial.value)
   const [error, setError] = useState(initial.error)
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(storedValue))
-    } catch {
-      setError('Changes could not be saved in the browser.')
-    }
-  }, [key, storedValue])
+  function setValue(value) {
+    setStoredValue(value)
 
-  return [storedValue, setStoredValue, error]
+    setError(
+      saveStorage(
+        key,
+        value,
+        'Changes could not be saved in the browser.'
+      )
+    )
+  }
+
+  return [storedValue, setValue, error]
 }
