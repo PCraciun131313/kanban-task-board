@@ -1,7 +1,7 @@
 import { Card, CardContent, Typography, Stack } from '@mui/material'
 import TaskCard from './TaskCard'
 
-function BoardColumn({ title, color, tasks }) {
+function BoardColumn({ title, color, tasks, onEdit, onDelete }) {
   return (
     <Card
       sx={{
@@ -23,7 +23,12 @@ function BoardColumn({ title, color, tasks }) {
         ) : (
           <Stack spacing={2}>
             {tasks.map((task) => (
-              <TaskCard key={task.id} task={task} />
+              <TaskCard
+                key={task.id}
+                task={task}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
             ))}
           </Stack>
         )}

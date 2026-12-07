@@ -6,6 +6,10 @@ import {
   Button,
   Snackbar,
   Alert,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material'
 import { Add } from '@mui/icons-material'
 import BoardColumn from '../components/BoardColumn'
@@ -17,14 +21,46 @@ const columns = [
   { title: 'Done', status: 'done', color: '#50BAAA' },
 ]
 
-function Board({ tasks, onAddTask }) {
+function Board({ tasks, onAddTask, onEditTask, onDeleteTask }) {
   const [formOpen, setFormOpen] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const [editingTask, setEditingTask] = useState(null)
+  const [deletingTask, setDeletingTask] = useState(null)
+  const [message, setMessage] = useState('')
+  const [notificationOpen, setNotificationOpen] = useState(false)
 
-  function handleAddTask(task) {
-    onAddTask(task)
+  function openAddForm() {
+    setEditingTask(null)
+    setFormOpen(true)
+  }
+
+  function openEditForm(task) {
+    setEditingTask(task)
+    setFormOpen(true)
+  }
+
+  function closeForm() {
     setFormOpen(false)
-    setSaved(true)
+    setEditingTask(null)
+  }
+
+  function handleSaveTask(task) {
+    if (editingTask) {
+      onEditTask(editingTask.id, task)
+      setMessage('Task updated successfully')
+    } else {
+      onAddTask(task)
+      setMessage('Task added successfully')
+    }
+
+    closeForm()
+    setNotificationOpen(true)
+  }
+
+  function handleDeleteTask() {
+    onDeleteTask(deletingTask.id)
+    setDeletingTask(null)
+    setMessage('Task deleted successfully')
+    setNotificationOpen(true)
   }
 
   return (
@@ -37,11 +73,11 @@ function Board({ tasks, onAddTask }) {
         Organize your tasks and track your progress.
       </Typography>
 
-      <Stack direction="row" justifyContent="flex-end" sx={{ mb: 3 }}>
+      <Stack direction="row" sx={{ justifyContent: 'flex-end', mb: 3 }}>
         <Button
           variant="contained"
           startIcon={<Add />}
-          onClick={() => setFormOpen(true)}
+          onClick={openAddForm}
         >
           Add Task
         </Button>
@@ -54,6 +90,8 @@ function Board({ tasks, onAddTask }) {
               title={column.title}
               color={column.color}
               tasks={tasks.filter((task) => task.status === column.status)}
+              onEdit={openEditForm}
+              onDelete={setDeletingTask}
             />
           </Grid>
         ))}
@@ -61,22 +99,74 @@ function Board({ tasks, onAddTask }) {
 
       {formOpen && (
         <TaskForm
-          onClose={() => setFormOpen(false)}
-          onSave={handleAddTask}
+          task={editingTask}
+          onClose={closeForm}
+          onSave={handleSaveTask}
         />
       )}
 
+      {deletingTask && (
+        <Dialog
+          open
+          onClose={() => setDeletingTask(null)}
+          fullWidth
+          maxWidth="xs"
+          aria-labelledby="delete-task-title"
+          aria-describedby="delete-task-description"
+          slotProps={{
+            paper: {
+              sx: {
+                backgroundColor: '#2A323B',
+                backgroundImage: 'none',
+              },
+            },
+          }}
+        >
+          <DialogTitle id="delete-task-title">
+            Delete Task
+          </DialogTitle>
+
+          <DialogContent>
+            <Typography
+              id="delete-task-description"
+              sx={{ overflowWrap: 'anywhere' }}
+            >
+              Are you sure you want to delete "{deletingTask.title}"?
+            </Typography>
+          </DialogContent>
+
+          <DialogActions>
+            <Button
+              color="inherit"
+              onClick={() => setDeletingTask(null)}
+              autoFocus
+            >
+              Cancel
+            </Button>
+
+            <Button
+              variant="contained"
+              color="error"
+              onClick={handleDeleteTask}
+            >
+              Delete
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
+
       <Snackbar
-        open={saved}
+        key={message}
+        open={notificationOpen}
         autoHideDuration={4000}
-        onClose={() => setSaved(false)}
+        onClose={() => setNotificationOpen(false)}
       >
         <Alert
           severity="success"
           variant="filled"
-          onClose={() => setSaved(false)}
+          onClose={() => setNotificationOpen(false)}
         >
-          Task added successfully
+          {message}
         </Alert>
       </Snackbar>
     </>

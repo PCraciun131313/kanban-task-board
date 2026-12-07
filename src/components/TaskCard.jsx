@@ -1,7 +1,7 @@
 import { Card, CardContent, Typography, Chip, Stack, Button } from '@mui/material'
 import { Link } from 'react-router'
 
-function TaskCard({ task }) {
+function TaskCard({ task, onEdit, onDelete }) {
   const priorityColors = {
     low: 'success',
     medium: 'warning',
@@ -9,7 +9,7 @@ function TaskCard({ task }) {
   }
 
   return (
-    <Card sx={{ backgroundColor: '#2A323B' }}>
+    <Card sx={{ backgroundColor: '#2A323B', overflowWrap: 'anywhere' }}>
       <CardContent>
         <Typography variant="h6" component="h3" gutterBottom>
           {task.title}
@@ -23,6 +23,7 @@ function TaskCard({ task }) {
           label={task.priority}
           color={priorityColors[task.priority]}
           size="small"
+          sx={{ textTransform: 'capitalize' }}
         />
 
         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 2 }}>
@@ -37,14 +38,37 @@ function TaskCard({ task }) {
           </Typography>
         )}
 
-        <Button
-          component={Link}
-          to={`/tasks/${task.id}`}
-          size="small"
-          sx={{ mt: 2 }}
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{ flexWrap: 'wrap', mt: 2 }}
         >
-          View Details
-        </Button>
+          <Button
+            component={Link}
+            to={`/tasks/${task.id}`}
+            size="small"
+            sx={{ color: '#50BAAA' }}
+          >
+            View Details
+          </Button>
+
+          <Button
+            size="small"
+            color="inherit"
+            onClick={() => onEdit(task)}
+          >
+            Edit
+          </Button>
+
+          <Button
+            size="small"
+            color="error"
+            onClick={() => onDelete(task)}
+          >
+            Delete
+          </Button>
+        </Stack>
       </CardContent>
     </Card>
   )

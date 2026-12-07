@@ -22,6 +22,23 @@ function App() {
     })
   }
 
+  function editTask(id, task) {
+    dispatch({
+      type: 'EDIT_TASK',
+      payload: {
+        ...task,
+        id,
+      },
+    })
+  }
+
+  function deleteTask(id) {
+    dispatch({
+      type: 'DELETE_TASK',
+      payload: id,
+    })
+  }
+
   return (
     <BrowserRouter>
       <Navbar />
@@ -30,7 +47,14 @@ function App() {
         <Routes>
           <Route
             path="/"
-            element={<Board tasks={tasks} onAddTask={addTask} />}
+            element={
+              <Board
+                tasks={tasks}
+                onAddTask={addTask}
+                onEditTask={editTask}
+                onDeleteTask={deleteTask}
+              />
+            }
           />
           <Route path="/overview" element={<Overview />} />
           <Route path="/tasks/:id" element={<TaskDetails />} />

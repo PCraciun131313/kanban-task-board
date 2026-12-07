@@ -10,12 +10,12 @@ import {
   Stack,
 } from '@mui/material'
 
-function TaskForm({ onClose, onSave }) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [priority, setPriority] = useState('medium')
-  const [tags, setTags] = useState('')
-  const [dueDate, setDueDate] = useState('')
+function TaskForm({ task, onClose, onSave }) {
+  const [title, setTitle] = useState(task ? task.title : '')
+  const [description, setDescription] = useState(task ? task.description : '')
+  const [priority, setPriority] = useState(task ? task.priority : 'medium')
+  const [tags, setTags] = useState(task ? task.tags.join(', ') : '')
+  const [dueDate, setDueDate] = useState(task ? task.dueDate : '')
   const [error, setError] = useState(false)
 
   function handleSubmit(event) {
@@ -26,7 +26,7 @@ function TaskForm({ onClose, onSave }) {
       return
     }
 
-    const task = {
+    const updatedTask = {
       title: title.trim(),
       description: description.trim(),
       priority,
@@ -37,12 +37,28 @@ function TaskForm({ onClose, onSave }) {
       dueDate,
     }
 
-    onSave(task)
+    onSave(updatedTask)
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Add Task</DialogTitle>
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby="task-form-title"
+      slotProps={{
+        paper: {
+          sx: {
+            backgroundColor: '#2A323B',
+            backgroundImage: 'none',
+          },
+        },
+      }}
+    >
+      <DialogTitle id="task-form-title">
+        {task ? 'Edit Task' : 'Add Task'}
+      </DialogTitle>
 
       <DialogContent>
         <Stack
@@ -101,13 +117,14 @@ function TaskForm({ onClose, onSave }) {
             value={dueDate}
             onChange={(event) => setDueDate(event.target.value)}
             slotProps={{ inputLabel: { shrink: true } }}
+            sx={{ colorScheme: 'dark' }}
             fullWidth
           />
         </Stack>
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose}>
+        <Button onClick={onClose} color="inherit">
           Cancel
         </Button>
 
@@ -116,7 +133,7 @@ function TaskForm({ onClose, onSave }) {
           form="task-form"
           variant="contained"
         >
-          Add Task
+          {task ? 'Save Changes' : 'Add Task'}
         </Button>
       </DialogActions>
     </Dialog>
