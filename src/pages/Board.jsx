@@ -2,7 +2,6 @@ import { useState } from 'react'
 import {
   Grid,
   Typography,
-  Stack,
   Button,
   Snackbar,
   Alert,
@@ -11,9 +10,9 @@ import {
   DialogContent,
   DialogActions,
 } from '@mui/material'
-import { Add } from '@mui/icons-material'
 import BoardColumn from '../components/BoardColumn'
 import TaskForm from '../components/TaskForm'
+import TaskFilters from '../components/TaskFilters'
 
 const columns = [
   { title: 'Todo', status: 'todo', color: '#849AB1' },
@@ -21,12 +20,52 @@ const columns = [
   { title: 'Done', status: 'done', color: '#50BAAA' },
 ]
 
-function Board({ tasks, onAddTask, onEditTask, onDeleteTask, onMoveTask }) {
+function Board({
+  tasks,
+  filters,
+  onFiltersChange,
+  onAddTask,
+  onEditTask,
+  onDeleteTask,
+  onMoveTask,
+}) {
   const [formOpen, setFormOpen] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [deletingTask, setDeletingTask] = useState(null)
   const [message, setMessage] = useState('')
   const [notificationOpen, setNotificationOpen] = useState(false)
+
+  // Tagurile disponibile
+  const tags = []
+
+  tasks.forEach((task) => {
+    task.tags.forEach((tag) => {
+      if (!tags.includes(tag)) {
+        tags.push(tag)
+      }
+    })
+  })
+
+  if (filters.tag && !tags.includes(filters.tag)) {
+    tags.push(filters.tag)
+  }
+
+  // Cautare si filtrare
+  const search = filters.search.trim().toLowerCase()
+
+  const filteredTasks = tasks.filter((task) => {
+    const matchesSearch =
+      task.title.toLowerCase().includes(search) ||
+      task.description.toLowerCase().includes(search)
+
+    const matchesPriority =
+      filters.priority === '' || task.priority === filters.priority
+
+    const matchesTag =
+      filters.tag === '' || task.tags.includes(filters.tag)
+
+    return matchesSearch && matchesPriority && matchesTag
+  })
 
   function openAddForm() {
     setEditingTask(null)
@@ -82,15 +121,22 @@ function Board({ tasks, onAddTask, onEditTask, onDeleteTask, onMoveTask }) {
         Organize your tasks and track your progress.
       </Typography>
 
-      <Stack direction="row" sx={{ justifyContent: 'flex-end', mb: 3 }}>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={openAddForm}
+      <TaskFilters
+        filters={filters}
+        tags={tags}
+        onChange={onFiltersChange}
+        onAddTask={openAddForm}
+      />
+
+      {tasks.length > 0 && (
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ mb: 2 }}
         >
-          Add Task
-        </Button>
-      </Stack>
+          Showing {filteredTasks.length} of {tasks.length} tasks
+        </Typography>
+      )}
 
       <Grid container spacing={3}>
         {columns.map((column) => (
@@ -98,7 +144,12 @@ function Board({ tasks, onAddTask, onEditTask, onDeleteTask, onMoveTask }) {
             <BoardColumn
               title={column.title}
               color={column.color}
-              tasks={tasks.filter((task) => task.status === column.status)}
+              tasks={filteredTasks.filter(
+                (task) => task.status === column.status
+              )}
+              totalCount={tasks.filter(
+                (task) => task.status === column.status
+              ).length}
               onEdit={openEditForm}
               onDelete={setDeletingTask}
               onMove={handleMoveTask}

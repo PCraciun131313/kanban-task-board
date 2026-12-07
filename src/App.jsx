@@ -1,4 +1,4 @@
-import { useReducer } from 'react'
+import { useState, useReducer } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import { Container } from '@mui/material'
 import Navbar from './components/Navbar'
@@ -10,6 +10,12 @@ import taskReducer from './reducers/taskReducer'
 
 function App() {
   const [tasks, dispatch] = useReducer(taskReducer, [])
+
+  const [filters, setFilters] = useState({
+    search: '',
+    priority: '',
+    tag: '',
+  })
 
   function addTask(task) {
     dispatch({
@@ -60,6 +66,8 @@ function App() {
             element={
               <Board
                 tasks={tasks}
+                filters={filters}
+                onFiltersChange={setFilters}
                 onAddTask={addTask}
                 onEditTask={editTask}
                 onDeleteTask={deleteTask}

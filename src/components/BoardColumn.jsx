@@ -1,7 +1,15 @@
 import { Card, CardContent, Typography, Stack } from '@mui/material'
 import TaskCard from './TaskCard'
 
-function BoardColumn({ title, color, tasks, onEdit, onDelete, onMove }) {
+function BoardColumn({
+  title,
+  color,
+  tasks,
+  totalCount,
+  onEdit,
+  onDelete,
+  onMove,
+}) {
   return (
     <Card
       sx={{
@@ -13,12 +21,14 @@ function BoardColumn({ title, color, tasks, onEdit, onDelete, onMove }) {
     >
       <CardContent>
         <Typography variant="h6" component="h2" sx={{ color }} gutterBottom>
-          {title} ({tasks.length})
+          {title} ({tasks.length === totalCount
+            ? totalCount
+            : `${tasks.length}/${totalCount}`})
         </Typography>
 
         {tasks.length === 0 ? (
           <Typography color="text.secondary">
-            No tasks
+            {totalCount === 0 ? 'No tasks' : 'No matching tasks'}
           </Typography>
         ) : (
           <Stack spacing={2}>
